@@ -1,4 +1,4 @@
-# Body Accessories (0.3.0 beta)
+# Body Accessories(+) (0.3.0 beta)
 
 Model anything you want around Flippy in Blender, and wear it in Flipping is Hard. Hats, wings, signs, a floating
 moon, a giant sword through the phone: anything rigid, anywhere around him. A Flipping is Hard mod (BepInEx 6 IL2CPP)

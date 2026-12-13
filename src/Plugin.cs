@@ -18,7 +18,7 @@ namespace BodyAccessories;
 /// Animations and video textures loop like Blender's timeline. With FIH Sync installed, other modded players see them.
 /// Also the rigged Flippy (this was the FIH Blender Pack): at the main menu it copies every skin, face, hat and back
 /// item out of your game once, and the panel's Rigged Flippy button opens Blender with him, built by fih_flippy_pack.py.
-[BepInPlugin(Guid, "Body Accessories", Version)]
+[BepInPlugin(Guid, "Body Accessories(+)", Version)]
 [BepInDependency("com.fabuleo8796.fihsync", BepInDependency.DependencyFlags.SoftDependency)]
 public class Plugin : BasePlugin
 {
@@ -50,7 +50,7 @@ public class Plugin : BasePlugin
         Object.DontDestroyOnLoad(host);
         host.hideFlags = HideFlags.HideAndDontSave;
         host.AddComponent<WearDriver>();
-        Log.LogInfo($"Body Accessories loaded: {OpenKey.Value} opens Blender, accessories load from {AccessoryFolder}");
+        Log.LogInfo($"Body Accessories(+) {Version} loaded: {OpenKey.Value} opens Blender, accessories load from {AccessoryFolder}");
     }
 
     internal static string DataFolder => Path.Combine(Paths.ConfigPath, "BodyAccessories");

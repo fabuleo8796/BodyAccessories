@@ -51,7 +51,7 @@ internal static class Panel
             Ui.Anchor(panel, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-Margin, -38f), new Vector2(W, H));
             Ui.Fill(panel, Ui.rounded, Ui.Back, true);
 
-            Ui.Label(panel, "Body Accessories", Ui.semiBold, 28f, Color.white, Pad, 16f, 300f, 40f);
+            Ui.Label(panel, "Body Accessories(+)", Ui.semiBold, 28f, Color.white, Pad, 16f, 300f, 40f);
             master = new Ui.Switch(panel, W - Pad - 34f - 12f - 54f, 21f, () => { Plugin.Enabled.Value = !Plugin.Enabled.Value; Refresh(); });
             var close = Ui.KeyCap(panel, Ui.KeyName(Plugin.OpenKey.Value), W - Pad - 34f, 21f, out keyText);
             Ui.Click(close.gameObject, close.GetComponent<Image>(), Close);
