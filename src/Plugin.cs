@@ -16,15 +16,17 @@ namespace BodyAccessories;
 /// FIH" button (or just saving) writes a .glb into BepInEx\config\BodyAccessories\accessories, and the game puts it
 /// on Flippy within a second. Shift+X: accessories on/off.
 /// Animations and video textures loop like Blender's timeline. With FIH Sync installed, other modded players see them.
+/// Also the rigged Flippy (this was the FIH Blender Pack): at the main menu it copies every skin, face, hat and back
+/// item out of your game once, and the panel's Rigged Flippy button opens Blender with him, built by fih_flippy_pack.py.
 [BepInPlugin(Guid, "Body Accessories", Version)]
 [BepInDependency("com.fabuleo8796.fihsync", BepInDependency.DependencyFlags.SoftDependency)]
 public class Plugin : BasePlugin
 {
-    public const string Guid = "com.fabuleo8796.bodyaccessories", Version = "0.2.5";
+    public const string Guid = "com.fabuleo8796.bodyaccessories", Version = "0.3.0";
     internal static ManualLogSource Logger;
     internal static string Folder;
     internal static ConfigEntry<Key> OpenKey;
-    internal static ConfigEntry<bool> Enabled, Outline;
+    internal static ConfigEntry<bool> Enabled, Outline, PackAuto, PackCopyAgain;
     internal static ConfigEntry<string> BlenderPath, AccessoryName, Hidden;
     internal static ConfigEntry<int> Look;
 
@@ -39,6 +41,8 @@ public class Plugin : BasePlugin
         AccessoryName = Config.Bind("Accessories", "Name", "my_accessory", "The accessory X opens in Blender (its .blend and .glb are named after it).");
         Outline = Config.Bind("Accessories", "ToonOutline", false, "Draw the game's toon outline around accessories (test).");
         Look = Config.Bind("Accessories", "Look", 0, "0 = the game's own player shading, 1 = Unity lit, 2 = flat colour.");
+        PackAuto = Config.Bind("Rigged Flippy", "CopyAtMainMenu", true, "Copy every skin, face, hat and back item for the rigged Flippy in Blender, once, at the main menu (and again after a game update). false = only when you press Copy in the panel.");
+        PackCopyAgain = Config.Bind("Rigged Flippy", "CopyAgain", false, "true = copy the rigged Flippy pack again the next time you reach the main menu (it turns itself off after).");
         BlenderPath = Config.Bind("Blender", "Path", "", "blender.exe. Empty = find it (Program Files\\Blender Foundation, Steam).");
 
         ClassInjector.RegisterTypeInIl2Cpp<WearDriver>();
@@ -52,4 +56,7 @@ public class Plugin : BasePlugin
     internal static string DataFolder => Path.Combine(Paths.ConfigPath, "BodyAccessories");
     internal static string ConfigFolder => DataFolder;
     internal static string AccessoryFolder => Path.Combine(DataFolder, "accessories");
+    /// The rigged Flippy pack: keeps the FIH Blender Pack's folder name, so the Blender add-on finds it by itself.
+    internal static string PackFolder => Path.Combine(Paths.ConfigPath, "FIHBlenderPack");
+    internal static string RigFolder => Path.Combine(DataFolder, "rigged");
 }

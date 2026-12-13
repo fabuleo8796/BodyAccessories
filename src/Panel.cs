@@ -15,12 +15,12 @@ namespace BodyAccessories;
 internal static class Panel
 {
     const float W = 460f, H = 990f, Pad = 24f, Inner = W - 2 * Pad, Margin = 40f, RowH = 62f, RowGap = 8f;
-    const int MaxRows = 6;
+    const int MaxRows = 5;
     static GameObject root;
     static RectTransform panel, list;
     static Ui.Switch master, outline;
     static Ui.Segmented look;
-    static TextMeshProUGUI keyText, flippyText, footText, moreText, blenderText, blenderButton;
+    static TextMeshProUGUI keyText, flippyText, footText, moreText, blenderText, blenderButton, rigText, rigButton;
     static RectTransform progressFill, progressBack;
     static bool wasBusy;
     static string confirmDelete;
@@ -84,12 +84,19 @@ internal static class Panel
             flippyText.enableWordWrapping = true;
             Button(W - Pad - 140f, by + 214f, 140f, "Copy again", false, () => WearDriver.Instance?.RefreshFlippy());
 
-            Ui.Section(panel, "BLENDER", Pad, by + 276f, Inner);
-            blenderText = Ui.Label(panel, "", Ui.medium, 15f, Ui.Ink, Pad, by + 300f, Inner - 186f, 44f);
+            // the rigged Flippy (what the FIH Blender Pack was): every skin, face, hat and back item, in Blender
+            Ui.Section(panel, "RIGGED FLIPPY (EVERY SKIN)", Pad, by + 276f, Inner);
+            rigText = Ui.Label(panel, "", Ui.medium, 15f, Ui.Ink, Pad, by + 300f, Inner - 186f, 44f);
+            rigText.enableWordWrapping = true;
+            var rb = Button(W - Pad - 176f, by + 298f, 176f, "Open in Blender", false, () => WearDriver.Instance?.OpenRig());
+            rigButton = rb.GetComponentInChildren<TextMeshProUGUI>();
+
+            Ui.Section(panel, "BLENDER", Pad, by + 360f, Inner);
+            blenderText = Ui.Label(panel, "", Ui.medium, 15f, Ui.Ink, Pad, by + 384f, Inner - 186f, 44f);
             blenderText.enableWordWrapping = true;
-            var bb = Button(W - Pad - 176f, by + 298f, 176f, "Download", true, BlenderButton);
+            var bb = Button(W - Pad - 176f, by + 382f, 176f, "Download", true, BlenderButton);
             blenderButton = bb.GetComponentInChildren<TextMeshProUGUI>();
-            progressBack = Ui.At(panel, "Progress", Pad, by + 352f, Inner, 6f);
+            progressBack = Ui.At(panel, "Progress", Pad, by + 436f, Inner, 6f);
             Ui.Fill(progressBack, Ui.small, new Color(1f, 1f, 1f, 0.12f));
             progressFill = Ui.At(progressBack, "Fill", 0f, 0f, 0f, 6f);
             Ui.Fill(progressFill, Ui.small, Ui.Accent);
@@ -203,6 +210,12 @@ internal static class Panel
         flippyText.text = FlippyModel.Busy ? "Copying Flippy from your game…"
             : File.Exists(FlippyModel.ObjPath) ? "<color=#3DFF7A>Real Flippy</color>, copied from your game"
             : "The stand-in (the real one is copied on your first Edit)";
+        string counts = FlippyPack.Counts();
+        rigText.text = FlippyPack.Busy ? "Copying every skin, face, hat and back item from your game…"
+            : counts.Length > 0 ? "<color=#3DFF7A>Ready:</color> " + counts
+            : FlippyPack.LastStatus.Length > 0 ? "<color=#FF8A80>Copy failed:</color> " + FlippyPack.LastStatus
+            : "Flippy with bones, every skin, face, hat and cape. Copied once from your game";
+        rigButton.text = FlippyPack.Busy ? "Copying…" : counts.Length > 0 ? "Open in Blender" : "Copy + open";
         var driver = WearDriver.Instance;
         if (blenderPath == null || BlenderGet.Busy || wasBusy) blenderPath = WearDriver.FindBlender() ?? "";
         wasBusy = BlenderGet.Busy;

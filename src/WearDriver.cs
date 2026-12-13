@@ -40,7 +40,7 @@ public class WearDriver : MonoBehaviour
     IntPtr player;
     Transform visual;
     bool shown = true, panelBuilt;
-    Process blender;
+    Process blender, rigBlender;
     internal string LastEvent = "Waiting for an export from Blender";
 
     void Awake()
@@ -58,6 +58,7 @@ public class WearDriver : MonoBehaviour
             GameControls.Tick(kb, Mouse.current);
             Ui.Tick();
             FlippyModel.Tick();
+            FlippyPack.Tick();
             if (Panel.IsOpen) Panel.Tick(kb);
             Keys(kb);
             if (Time.unscaledTime >= nextScan) { nextScan = Time.unscaledTime + 0.5f; Scan(); }
@@ -217,6 +218,43 @@ public class WearDriver : MonoBehaviour
         blender = Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = false, WorkingDirectory = blendDir });
         Plugin.Logger.LogInfo($"opened Blender: {exe} {args}");
         Ui.Toast($"Opening {name} in Blender… Export (or Ctrl+S) puts it on Flippy");
+        Panel.Close();
+    }
+
+    /// Opens Blender with the rigged Flippy (the FIH Flippy Pack add-on, every skin, face, hat and back item from your
+    /// game). The same .blend every time (config\BodyAccessories\rigged\Rigged Flippy.blend), so poses and animations
+    /// stay. The pack is copied first if there's none yet.
+    [HideFromIl2Cpp]
+    internal void OpenRig()
+    {
+        if (rigBlender != null && !rigBlender.HasExited) { Ui.Toast("The rigged Flippy is already open in Blender"); return; }
+        if (FlippyPack.Busy) { Ui.Toast("Still copying Flippy's skins: Blender opens when it's done"); FlippyPack.Start(ok => { if (ok) LaunchRig(); }); return; }
+        if (FlippyPack.Counts().Length == 0)
+        {
+            Ui.Toast("Copying every skin, face, hat and back item from your game (a few seconds)…");
+            FlippyPack.Start(ok => { if (ok) LaunchRig(); else Ui.Toast("Couldn't copy the skins: " + FlippyPack.LastStatus); Panel.Refresh(); });
+            return;
+        }
+        LaunchRig();
+    }
+
+    [HideFromIl2Cpp]
+    void LaunchRig()
+    {
+        var exe = FindBlender();
+        if (exe == null)
+        {
+            Ui.Toast($"No Blender 4.0+ found: download Blender {BlenderGet.Version} in the panel (one click)");
+            Panel.Open();
+            return;
+        }
+        Directory.CreateDirectory(Plugin.RigFolder);
+        var blend = Path.Combine(Plugin.RigFolder, "Rigged Flippy.blend");
+        var script = Path.Combine(Plugin.Folder, "fih_flippy_pack.py");
+        var args = (File.Exists(blend) ? $"\"{blend}\" " : "") + $"--python \"{script}\" -- --pack \"{Plugin.PackFolder}\" --save \"{blend}\"";
+        rigBlender = Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = false, WorkingDirectory = Plugin.RigFolder });
+        Plugin.Logger.LogInfo($"opened Blender with the rigged Flippy: {exe} {args}");
+        Ui.Toast("Opening the rigged Flippy in Blender… (N, then the Flippy tab)");
         Panel.Close();
     }
 
