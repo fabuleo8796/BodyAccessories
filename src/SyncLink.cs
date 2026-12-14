@@ -62,6 +62,19 @@ internal static class SyncLink
     static void Link() => FIHSync.Share.Register("accessories", Version, Data, Received, Gone);
 
     [MethodImpl(MethodImplOptions.NoInlining)]
+    static void Unlink() => FIHSync.Share.Unregister("accessories");
+
+    /// The mod is being switched off: other players' accessories come off, and we stop sharing.
+    internal static void Stop()
+    {
+        foreach (var r in remote.Values) foreach (var w in r.Items) Unmake(w);
+        remote.Clear();
+        if (!linked) return;
+        linked = false;
+        try { Unlink(); } catch (Exception) { /* an older FIH Sync without Unregister */ }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
     static bool VideosAllowed(int owner) => FIHSync.Share.VideosAllowed(owner);
 
     [MethodImpl(MethodImplOptions.NoInlining)]

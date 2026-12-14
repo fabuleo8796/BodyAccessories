@@ -22,7 +22,7 @@ namespace BodyAccessories;
 [BepInDependency("com.fabuleo8796.fihsync", BepInDependency.DependencyFlags.SoftDependency)]
 public class Plugin : BasePlugin
 {
-    public const string Guid = "com.fabuleo8796.bodyaccessories", Version = "0.3.0";
+    public const string Guid = "com.fabuleo8796.bodyaccessories", Version = "0.3.1";
     internal static ManualLogSource Logger;
     internal static string Folder;
     internal static ConfigEntry<Key> OpenKey;
@@ -46,11 +46,32 @@ public class Plugin : BasePlugin
         BlenderPath = Config.Bind("Blender", "Path", "", "blender.exe. Empty = find it (Program Files\\Blender Foundation, Steam).");
 
         ClassInjector.RegisterTypeInIl2Cpp<WearDriver>();
-        var host = new GameObject("BodyAccessories");
+        host = new GameObject("BodyAccessories");
         Object.DontDestroyOnLoad(host);
         host.hideFlags = HideFlags.HideAndDontSave;
         host.AddComponent<WearDriver>();
         Log.LogInfo($"Body Accessories(+) {Version} loaded: {OpenKey.Value} opens Blender, accessories load from {AccessoryFolder}");
+    }
+
+    static GameObject host;
+
+    /// FIH Mods Menu can switch the mod off without restarting: accessories come off everyone, the panel goes.
+    /// A Blender window it opened stays open (your work is in it).
+    public override bool Unload()
+    {
+        void Try(System.Action a, string what) { try { a(); } catch (System.Exception e) { Log.LogWarning($"switch off ({what}): {e.Message}"); } }
+        Try(() => WearDriver.Instance?.Shutdown(), "accessories");
+        Try(FlippyPack.Abort, "rigged Flippy copy");
+        Try(BlenderGet.Cancel, "Blender download");
+        Try(Panel.Shutdown, "panel");
+        GameControls.ReleaseNow();
+        Try(SyncLink.Stop, "FIH Sync");
+        Try(Ui.Shutdown, "toast");
+        if (host != null) { host.SetActive(false); Object.Destroy(host); }
+        host = null;
+        WearDriver.Instance = null;
+        Log.LogInfo("Body Accessories(+) switched off");
+        return true;
     }
 
     internal static string DataFolder => Path.Combine(Paths.ConfigPath, "BodyAccessories");

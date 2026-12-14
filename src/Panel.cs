@@ -136,6 +136,14 @@ internal static class Panel
         Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
     }
 
+    /// The mod is being switched off: close (cursor and controls come back) and remove the panel.
+    public static void Shutdown()
+    {
+        Close();
+        if (root != null) UnityEngine.Object.Destroy(root);
+        root = null;
+    }
+
     public static void Close()
     {
         if (!IsOpen) return;

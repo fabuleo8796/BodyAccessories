@@ -388,6 +388,14 @@ public class WearDriver : MonoBehaviour
         it.Go.SetActive(Visible(it));
     }
 
+    /// The mod is being switched off: every accessory comes off Flippy.
+    [HideFromIl2Cpp]
+    internal void Shutdown()
+    {
+        foreach (var it in items.Values) Unmake(it);
+        items.Clear();
+    }
+
     [HideFromIl2Cpp]
     static void Unmake(Item it)
     {

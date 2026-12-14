@@ -26,7 +26,15 @@ internal static class Ui
     internal static TMP_FontAsset semiBold, medium;
     internal static Sprite rounded, small, circle;
     static bool built;
-    static GameObject toast;
+    static GameObject toast, events;
+
+    /// The mod is being switched off: the toast and our EventSystem go.
+    internal static void Shutdown()
+    {
+        if (toast != null) UnityEngine.Object.Destroy(toast);
+        if (events != null) UnityEngine.Object.Destroy(events);
+        toast = events = null;
+    }
     static RectTransform toastChip;
     static TextMeshProUGUI toastText;
     static CanvasGroup toastGroup;
@@ -192,7 +200,7 @@ internal static class Ui
     internal static void EnsureEventSystem()
     {
         if (EventSystem.current != null) return;
-        var go = new GameObject("BodyAccessories Events");
+        var go = events = new GameObject("BodyAccessories Events");
         Object.DontDestroyOnLoad(go);
         go.AddComponent<EventSystem>();
         go.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();

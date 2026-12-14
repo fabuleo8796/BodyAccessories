@@ -623,6 +623,14 @@ internal static class FlippyPack
         Finish(true, $"{coverJson.Count} body skins, {faceJson.Count} faces, {backJson.Count} back items, {hatJson.Count} hats, {meshFiles.Count - 1} shape(s), {texDone} textures ({texFailed} failed)");
     }
 
+    /// The mod is being switched off mid-copy: close the game files we opened (a half copy is redone next time).
+    internal static void Abort()
+    {
+        if (step == Step.Idle) return;
+        whenDone = null;
+        Finish(false, "stopped: the mod was switched off");
+    }
+
     static void Finish(bool ok, string status)
     {
         report?.AppendLine((ok ? "OK: " : "FAILED: ") + status);
